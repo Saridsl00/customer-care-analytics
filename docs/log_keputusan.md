@@ -1,0 +1,167 @@
+# Log Keputusan Data Analytics
+
+## Project Customer Care Analytics - Lapaku
+
+Tanggal: 30 Desember 2026
+
+Tahap: Eksplorasi Data dan Persiapan Data Cleaning
+
+## 1. Tujuan
+
+Melakukan eksplorasi terhadap data mentah untuk
+mengidentifikasi permasalahan kualitas data sebelum
+melakukan transformasi dan perhitungan KPI.
+
+## 2. Hasil Eksplorasi Data
+
+### 2.1 Duplikasi Data
+
+Temuan:
+Dari 18.759 baris data tiket, terdapat 18.538
+baris unik dan 221 baris duplikat identik.
+
+Keputusan:
+Menghapus duplikat menggunakan SELECT DISTINCT
+pada tahap staging.
+
+Alasan:
+Menghindari perhitungan ganda terhadap volume
+tiket dan biaya pelayanan.
+
+### 2.2 Tiket Pengujian Internal
+
+Temuan:
+Terdapat 110 tiket unik dengan customer_id
+berawalan TEST.
+
+Keputusan:
+Mengeluarkan tiket pengujian internal menggunakan
+WHERE customer_id NOT LIKE 'TEST%'.
+
+Alasan:
+Menjaga agar hasil analisis mencerminkan
+aktivitas pelanggan sebenarnya.
+
+### 2.3 Ketidakkonsistenan Channel
+
+Temuan:
+Terdapat 10 variasi penulisan channel yang
+mewakili empat jenis saluran komunikasi.
+
+Keputusan:
+
+| Data Asli | Standardisasi |
+|---|---|
+| chat, Chat, live_chat | chat |
+| whatsapp, WhatsApp, WA | whatsapp |
+| phone, telepon | phone |
+| email, Email | email |
+
+Alasan:
+Menghindari fragmentasi kategori dalam proses
+agregasi dan visualisasi data.
+
+### 2.4 Perbedaan Zona Waktu
+
+Temuan:
+Terdapat 16.379 baris dengan waktu pembuatan
+WIB dan 2.380 baris dengan waktu UTC.
+
+Keputusan:
+Mengonversi waktu UTC menjadi WIB dengan
+menambahkan tujuh jam. Waktu yang sudah
+menggunakan WIB dipertahankan.
+
+Alasan:
+Menjaga konsistensi analisis berdasarkan
+tanggal dan jam pelayanan.
+
+### 2.5 Ketidaksesuaian Tipe Data
+
+Temuan:
+Seluruh kolom pada raw_tickets dibaca
+sebagai VARCHAR oleh pipeline awal.
+
+Keputusan:
+
+- created_at menjadi TIMESTAMP.
+- first_response_at menjadi TIMESTAMP.
+- resolved_at menjadi TIMESTAMP.
+- handle_time_sec menjadi INTEGER.
+
+Alasan:
+Memungkinkan perhitungan durasi pelayanan
+dan KPI secara tepat.
+
+### 2.6 Missing Values pada Order ID
+
+Temuan:
+Terdapat 1.378 baris tanpa order_id.
+
+Keputusan:
+Mempertahankan nilai NULL.
+
+Alasan:
+Berdasarkan kamus data, pelanggan dapat
+menghubungi customer care untuk permasalahan
+yang tidak berkaitan dengan pesanan.
+
+### 2.7 Missing Values pada Resolved At
+
+Temuan:
+Terdapat 327 baris tanpa waktu penyelesaian.
+
+Keputusan:
+Mempertahankan nilai NULL dan tidak
+menggantikannya dengan angka nol.
+
+Alasan:
+Waktu penyelesaian yang tidak diketahui
+tidak dapat dianggap sebagai durasi nol.
+
+### 2.8 Missing Values pada Data Chatbot
+
+Temuan:
+Seluruh 4.226 baris tiket chatbot tidak
+memiliki agent_id dan handle_time_sec.
+
+Keputusan:
+Mempertahankan nilai NULL pada kedua kolom
+untuk tiket chatbot.
+
+Alasan:
+Sesuai dengan definisi data bahwa chatbot
+tidak memiliki identitas agen manusia
+dan waktu kerja agen.
+
+### 2.9 Tiket Agen Tanpa Agent ID
+
+Temuan:
+Terdapat 110 baris tiket dengan handled_by
+bernilai agen tetapi agent_id kosong.
+
+Keputusan sementara:
+Melakukan pemeriksaan lanjutan untuk
+mengetahui keterkaitannya dengan tiket
+pengujian internal.
+
+Alasan:
+Menghindari penghapusan data valid
+tanpa bukti yang memadai.
+
+## 3. Rencana Berikutnya
+
+- Memvalidasi urutan waktu pelayanan.
+- Memeriksa tiket agen tanpa agent_id.
+- Membuat tabel stg_tickets.
+- Melakukan standardisasi dan pembersihan data.
+- Menjalankan pengujian kualitas data.
+
+## 4. Catatan
+
+Seluruh jumlah missing values dan distribusi
+channel merupakan hasil eksplorasi data mentah
+sebelum proses data cleaning.
+
+Data mentah tidak dimodifikasi.
+Seluruh transformasi dilakukan pada tahap staging.
