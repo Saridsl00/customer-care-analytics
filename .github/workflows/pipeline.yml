@@ -1,0 +1,16 @@
+name: pipeline
+on:
+  push:
+  schedule:
+    - cron: "0 23 * * *" # 06.00 WIB setiap hari
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb
+      # Tambahkan --strict setelah semua tabel di tahap 2 selesai.
+      - run: python pipeline/run.py
