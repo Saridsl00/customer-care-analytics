@@ -165,3 +165,54 @@ sebelum proses data cleaning.
 
 Data mentah tidak dimodifikasi.
 Seluruh transformasi dilakukan pada tahap staging.
+
+## 5. Hasil Validasi dan Implementasi Data Cleaning
+
+Tanggal: 30 Desember 2026
+
+### 5.1 Validasi Agent ID Kosong
+
+Berdasarkan pemeriksaan lanjutan, seluruh 110 tiket
+yang ditangani agen tetapi tidak memiliki agent_id
+merupakan tiket pengujian internal.
+
+Keputusan:
+Mengeluarkan tiket tersebut berdasarkan customer_id
+yang berawalan TEST.
+
+### 5.2 Anomali Waktu Penyelesaian
+
+Temuan:
+Terdapat 105 tiket pelanggan unik dengan waktu
+penyelesaian lebih awal daripada waktu pembuatan.
+
+Keputusan:
+Mengubah resolved_at yang tidak valid menjadi NULL
+tanpa menghapus baris tiket.
+
+Alasan:
+Menghindari durasi penyelesaian negatif serta
+mempertahankan keakuratan volume tiket.
+
+### 5.3 Hasil Transformasi Data
+
+| Keterangan | Jumlah |
+|---|---:|
+| Data tiket awal | 18.759 |
+| Duplikat identik | 221 |
+| Tiket pengujian internal | 110 |
+| Data tiket setelah cleaning | 18.428 |
+| Anomali waktu penyelesaian | 105 |
+
+### 5.4 Hasil Pengujian Pipeline
+
+- Total pengecekan: 10
+- Lulus: 7
+- Gagal: 0
+- Belum dapat diperiksa: 3
+
+Seluruh pengecekan yang tersedia untuk stg_csat
+dan stg_tickets telah berhasil dilewati.
+
+Tiga pengecekan berikutnya menunggu implementasi
+fct_tickets dan mart_daily_kpi.
