@@ -216,3 +216,11 @@ dan stg_tickets telah berhasil dilewati.
 
 Tiga pengecekan berikutnya menunggu implementasi
 fct_tickets dan mart_daily_kpi.
+
+## 6. Pesanan, tabel fakta dan KPI harian (31 Desember 2026)
+
+- Dari 48.000 pesanan unik, 4.422 dari 46.121 pesanan selesai terlambat (9,59%). Status keterlambatan 1.436 pesanan dibatalkan dan 443 masih dikirim dibiarkan NULL di staging. Untuk membandingkan tepat waktu dengan terlambat di tabel fakta, gunakan hanya lateness_known = TRUE karena cek 09 mensyaratkan is_late_order terisi.
+- LEFT JOIN menjaga tiket tanpa pesanan atau survei. Tabel fakta memiliki 18.428 ID tiket unik. Tarif bot dihitung per tiket, tarif agen per menit proporsional terhadap detik kerja, dengan tambahan untuk telepon. Biaya dibulatkan saat ditampilkan.
+- Kontak ulang dihitung untuk pelanggan dan pesanan sama setelah tiket awal sampai tepat tujuh hari kemudian. Pesanan kosong dikelompokkan per pelanggan. Data berakhir 30 Juni 2026 WIB sehingga 398 tiket tidak punya tujuh hari observasi penuh. Tiket tersebut tetap dihitung untuk volume. FCR memakai 14.810 dari 18.030 tiket yang memenuhi syarat (82,14%).
+- CSAT 4,06/5 bersumber dari 4.707 respons valid untuk 18.428 tiket (25,54%). Pelanggan yang tidak merespons belum tentu memiliki pengalaman serupa.
+- Mart merangkum tiket per tanggal WIB, channel dan jenis penanganan. Untuk FCR, CSAT dan AHT lintas grup, jumlahkan pembilang dan penyebut sebelum membagi. Median FRT lintas grup dihitung ulang dari tabel fakta. Contact rate dihitung berdasarkan pesanan unik dengan tiket dibagi seluruh pesanan, termasuk pesanan tanpa tiket di penyebut.

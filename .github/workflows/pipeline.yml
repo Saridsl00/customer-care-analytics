@@ -13,4 +13,4 @@ jobs:
           python-version: "3.12"
       - run: pip install duckdb
       # Tambahkan --strict setelah semua tabel di tahap 2 selesai.
-      - run: python pipeline/run.py
+      - run: python pipeline/run.py --strict
